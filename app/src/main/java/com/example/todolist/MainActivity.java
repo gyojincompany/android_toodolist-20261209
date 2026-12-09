@@ -57,7 +57,15 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onComplete(Todo todo, boolean completed) {
-                //완료 체크 기능
+                //완료 체크 여부 변경
+                todo.setCompleted(completed);
+
+                //화면 갱신
+                adapter.notifyDataSetChanged();
+
+                //개수 갱신
+                updateCount();
+
             }
         }
         );
