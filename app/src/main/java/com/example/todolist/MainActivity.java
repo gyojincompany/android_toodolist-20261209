@@ -29,6 +29,9 @@ public class MainActivity extends AppCompatActivity {
     //어댑터
     private TodoAdapter adapter;
 
+    //데이터베이스 선언
+    private TodoDatabase database;
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -42,8 +45,13 @@ public class MainActivity extends AppCompatActivity {
         listTodo = findViewById(R.id.listTodo);
         txtCount = findViewById(R.id.txtCount);
 
+        //데이터베이스 객체 생성
+        database = new TodoDatabase(this);
+
         //할일이 들어갈 빈 ArrayList 생성
         todoList = new ArrayList<>();
+
+
 
         //Adapter 생성
         adapter = new TodoAdapter(
@@ -82,8 +90,14 @@ public class MainActivity extends AppCompatActivity {
                             //할일 객체의 내용을 수정
                             todo.setTitle(newTitle);
 
+                            //수정된 todo를 데이터베이스 저장하기
+                            database.updateTodo(todo);
+
+                            //다시 할일 리스트 조회
+                            loadTodoList();
+
                             //화면 갱신
-                            adapter.notifyDataSetChanged();
+                            //adapter.notifyDataSetChanged();
 
                             Toast.makeText(
                                     MainActivity.this,
@@ -103,10 +117,15 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onDelete(Todo todo) {
                 //ArrayList에서 해당 todo 삭제
-                todoList.remove(todo);
+//                todoList.remove(todo);
+                //데이터베이스에서 해당 todo id로 삭제
+                database.deleteTodo(todo.getId());
+
+                //데이터리스트 갱신
+                loadTodoList();
 
                 //adapter 화면 갱신
-                adapter.notifyDataSetChanged();
+                //adapter.notifyDataSetChanged();
 
                 //전체 갯수 갱신
                 updateCount();
@@ -122,6 +141,9 @@ public class MainActivity extends AppCompatActivity {
                 //완료 체크 여부 변경
                 todo.setCompleted(completed);
 
+                //데이터베이스 체크 상태 수정
+                database.updateTodo(todo);
+
                 //화면 갱신
                 adapter.notifyDataSetChanged();
 
@@ -134,6 +156,8 @@ public class MainActivity extends AppCompatActivity {
 
         //listView와 Adapter 연결
         listTodo.setAdapter(adapter);
+
+        loadTodoList();//기존 데이터 리스트 불러오기
 
         //등록 버튼 클릭 이벤트
         btnAdd.setOnClickListener(v->{
@@ -156,25 +180,45 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        //새로운 Todo객체 생성
-        Todo todo = new Todo(
-                todoList.size()+1 ,title, false
-        );
+//        //새로운 Todo객체 생성
+//        Todo todo = new Todo(
+//                todoList.size()+1 ,title, false
+//        );
+//
+//        //기존 할일 리스트에 새 할일이 추가
+//        todoList.add(todo);
 
-        //기존 할일 리스트에 새 할일이 추가
-        todoList.add(todo);
+        //데이터베이스에 새 할일을 등록
+        database.insertTodo(title);
 
         //Adapter 화면 갱신
-        adapter.notifyDataSetChanged();
+//        adapter.notifyDataSetChanged();
 
         //입력창 비우기
         edtTodo.setText("");
 
+        //데이터 전부 조회 메서드 호출
+        loadTodoList();
+
         //할일 개수 갱신
-        updateCount();
+//        updateCount();
 
         Toast.makeText(this,"할 일이 등록되었습니다.", Toast.LENGTH_SHORT).show();
 
+    }
+
+    //전체 할일 리스트 조회
+    private void loadTodoList() {
+        //기존 목록 비우기
+        todoList.clear();
+
+        //SQLite 데이터베이스에서 데이터 목록 가져오기
+        todoList.addAll(database.getAllTodolist());
+
+        //화면 갱신
+        adapter.notifyDataSetChanged();
+
+        updateCount();
     }
 
     //할 일 개수 표시 메소드
@@ -193,4 +237,14 @@ public class MainActivity extends AppCompatActivity {
         txtCount.setText("전체 " + total + "개 / 완료 " + completedCount + "개");
     }
 
+    //Activity가 종료될 때 호출되는 메소드
+    @Override
+    protected void onDestroy() {
+
+        if(database != null) {
+            database.close();
+        }
+
+        super.onDestroy();
+    }
 }
