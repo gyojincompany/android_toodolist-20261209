@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:background="#f5f5f5">
+
+    <!-- 앱 제목 -->
+    <TextView
+        android:id="@+id/txtTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="My Todo List App"
+        android:textSize="26sp"
+        android:textStyle="bold"
+        android:textColor="#222222"
+        android:gravity="center"
+        android:padding="15dp" />
+
+    <!-- 전체 할일 개수 -->
+    <TextView
+        android:id="@+id/txtCount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="전체 0개 / 완료 0개"
+        android:textSize="15sp"
+        android:textColor="#555555"
+        android:padding="10dp" />
+
+    <!-- 할일 입력 영역 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <EditText
+            android:id="@+id/edtTodo"
+            android:layout_width="0dp"
+            android:layout_height="55dp"
+            android:layout_weight="1"
+            android:hint="할 일을 입력하세요"
+            android:singleLine="true"
+            android:padding="10dp"
+            android:background="#FFFFFF" />
+
+        <Button
+            android:id="@+id/btnAdd"
+            android:layout_width="wrap_content"
+            android:layout_height="55dp"
+            android:text="등록" />
+
+    </LinearLayout>
+
+    <!-- 할 일 목록 -->
+    <ListView
+        android:id="@+id/listTodo"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:divider="#dddddd"
+        android:dividerHeight="1dp"
+        android:paddingTop="10dp" />
+
+</LinearLayout>
