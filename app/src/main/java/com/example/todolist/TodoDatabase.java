@@ -2,8 +2,11 @@ package com.example.todolist;
 
 import android.content.ContentValues;
 import android.content.Context;
+import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+
+import java.util.ArrayList;
 
 public class TodoDatabase extends SQLiteOpenHelper {
 
@@ -52,6 +55,30 @@ public class TodoDatabase extends SQLiteOpenHelper {
     }
 
     //할일 전체 조회
+    public ArrayList<Todo> getAllTodolist() {
+        ArrayList<Todo> todlist = new ArrayList<>();
+
+        SQLiteDatabase db = getReadableDatabase();
+
+        Cursor cursor = db.rawQuery(
+                "SELECT * FROM " + TABLE_NAME +
+                        " ORDER BY id DESC", null
+        );
+        while (cursor.moveToNext()) {
+            int id = cursor.getInt(cursor.getColumnIndexOrThrow("id"));
+            String title = cursor.getString(cursor.getColumnIndexOrThrow("title"));
+            boolean completed = cursor.getInt(
+                    cursor.getColumnIndexOrThrow("completed")) == 1;
+            //1이면 true 저장, 0이면 false가 저장
+
+            Todo todo = new Todo(id, title, completed);
+            todlist.add(todo);
+        }
+        cursor.close();
+        db.close();
+        return todlist;
+    }
+
 
     //할일 수정
 
