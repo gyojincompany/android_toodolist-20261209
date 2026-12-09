@@ -79,8 +79,37 @@ public class TodoDatabase extends SQLiteOpenHelper {
         return todlist;
     }
 
-
     //할일 수정
+    public void updateTodo(Todo todo) { //인수 todo-> 수정할 todo
+        SQLiteDatabase db = getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+
+        values.put("title", todo.getTitle());
+        values.put("completed", todo.isCompleted() ? 1:0);
+        //completed 값이 true면 1이 저장, false면 0이 저장
+        db.update(
+                TABLE_NAME,
+                values,
+                "id = ?",
+                new String[]{
+                        String.valueOf(todo.getId())
+                }
+        );
+        db.close();
+    }
 
     //할일 삭제
+    public void deleteTodo(int id) { //인수->삭제할 todo의 id
+        SQLiteDatabase db = getWritableDatabase();
+
+        db.delete(
+                TABLE_NAME,
+                "id = ?",
+                new String[]{
+                        String.valueOf(todo.getId())
+                }
+        );
+        db.close();
+    }
 }
