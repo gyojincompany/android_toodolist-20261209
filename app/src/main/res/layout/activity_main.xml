@@ -37,6 +37,7 @@
 
         <EditText
             android:id="@+id/edtTodo"
+            android:inputType="text"
             android:layout_width="0dp"
             android:layout_height="55dp"
             android:layout_weight="1"

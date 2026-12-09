@@ -1,8 +1,11 @@
 package com.example.todolist;
 
+import android.app.AlertDialog;
 import android.os.Bundle;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -39,7 +42,7 @@ public class MainActivity extends AppCompatActivity {
         listTodo = findViewById(R.id.listTodo);
         txtCount = findViewById(R.id.txtCount);
 
-        //ArrayList 생성
+        //할일이 들어갈 빈 ArrayList 생성
         todoList = new ArrayList<>();
 
         //Adapter 생성
@@ -47,12 +50,71 @@ public class MainActivity extends AppCompatActivity {
                 this, todoList, new TodoAdapter.TodoListener() {
             @Override
             public void onEdit(Todo todo) {
-                //수정 기능
+                //EditText 생성
+                EditText editText = new EditText(MainActivity.this);
+
+                //기존 수정 전의 할일 채우기
+                editText.setText(todo.getTitle());
+
+                //입력창의 크기 설정
+                LinearLayout.LayoutParams params =
+                        new LinearLayout.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.WRAP_CONTENT
+                        );
+
+                //수정다이얼로그(AlertDialog) 생성
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("할 일 수정") //다이얼로그 상단 제목
+                        .setView(editText) //editText를 입력레이아웃에 배치
+                        .setPositiveButton("수정",(dialog, which) -> {
+                            String newTitle = editText.getText()
+                                    .toString().trim(); //사용자가 입력한 새 할일 내용 가져오기
+                            if(newTitle.isEmpty()) {
+                                Toast.makeText(
+                                        MainActivity.this,
+                                        "내용을 입력하세요",
+                                        Toast.LENGTH_SHORT
+                                ).show();
+                                return;
+                            }
+
+                            //할일 객체의 내용을 수정
+                            todo.setTitle(newTitle);
+
+                            //화면 갱신
+                            adapter.notifyDataSetChanged();
+
+                            Toast.makeText(
+                                    MainActivity.this,
+                                    "수정되었습니다.",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+
+
+                        })
+
+                        //취소버튼
+                        .setNegativeButton("취소",null)
+                        .show();
+
             }
 
             @Override
             public void onDelete(Todo todo) {
-                //삭제 기능
+                //ArrayList에서 해당 todo 삭제
+                todoList.remove(todo);
+
+                //adapter 화면 갱신
+                adapter.notifyDataSetChanged();
+
+                //전체 갯수 갱신
+                updateCount();
+
+                Toast.makeText(
+                        MainActivity.this,
+                        "삭제되었습니다.", Toast.LENGTH_SHORT
+                ).show();
             }
 
             @Override
@@ -128,7 +190,7 @@ public class MainActivity extends AppCompatActivity {
             }
         }
 
-        txtCount.setText("전체" + total + "개 / 완료 " + completedCount + "개");
+        txtCount.setText("전체 " + total + "개 / 완료 " + completedCount + "개");
     }
 
 }
