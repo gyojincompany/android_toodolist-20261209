@@ -95,7 +95,7 @@ public class MainActivity extends AppCompatActivity {
                         })
 
                         //취소버튼
-                        .setNegativeButton("취소",null)
+                        .setNegativeButton("취소",null) //null->다이얼로그 창이 닫힘
                         .show();
 
             }

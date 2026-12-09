@@ -1,0 +1,59 @@
+package com.example.todolist;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+
+public class TodoDatabase extends SQLiteOpenHelper {
+
+    //데이터베이스 정보
+    private static final String DB_NAME = "todolist.db";
+
+    private static final int DB_VERSION = 1; //테이블이 변경되면 숫자가 변경
+
+    //테이블 이름
+    private static final String TABLE_NAME = "todolist";
+
+    public TodoDatabase(Context context) {
+        super(context, DB_NAME, null, DB_VERSION);
+    }
+
+    //데이터베이스 table 최초 생성
+    @Override
+    public void onCreate(SQLiteDatabase db) {
+        String sql = "CREATE TABLE " + TABLE_NAME + "(" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "title TEXT NOT NULL, " +
+                "completed INTEGER DEFAULT 0)";
+        db.execSQL(sql); //sql문 실행
+    }
+
+    //데이터베이스 변경 시
+    @Override
+    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
+        String sql = "DROP TABLE IF EXISTS " + TABLE_NAME;
+        db.execSQL(sql);
+        onCreate(db);
+    }
+
+    //할일 등록 메서드
+    public void insertTodo(String title) {
+        SQLiteDatabase db = getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+
+        values.put("title", title);
+        values.put("completed", 0);
+
+        db.insert(TABLE_NAME, null, values);
+
+        db.close();
+    }
+
+    //할일 전체 조회
+
+    //할일 수정
+
+    //할일 삭제
+}
